@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的数据小馆</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #05070d;
+      --bg-2: #08121d;
+      --panel: rgba(11, 19, 31, 0.86);
+      --panel-strong: rgba(14, 28, 45, 0.92);
+      --line: rgba(115, 214, 255, 0.2);
+      --text: #f6fbff;
+      --muted: #9db1c4;
+      --blue: #20b8ff;
+      --blue-soft: rgba(32, 184, 255, 0.15);
+      --orange: #ff7a18;
+      --orange-soft: rgba(255, 122, 24, 0.18);
+      --green: #68ff9a;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(32, 184, 255, 0.26), transparent 28%),
+        radial-gradient(circle at 84% 20%, rgba(255, 122, 24, 0.22), transparent 25%),
+        linear-gradient(135deg, var(--bg), var(--bg-2) 54%, #030509);
+      overflow-x: hidden;
+    }
+
+    body.light {
+      --bg: #eef5fb;
+      --bg-2: #f8fbff;
+      --panel: rgba(255, 255, 255, 0.86);
+      --panel-strong: rgba(247, 252, 255, 0.92);
+      --line: rgba(22, 94, 130, 0.18);
+      --text: #101823;
+      --muted: #526678;
+      --blue: #087fc0;
+      --blue-soft: rgba(8, 127, 192, 0.12);
+      --orange: #e46612;
+      --orange-soft: rgba(228, 102, 18, 0.14);
+      --green: #16854f;
+      --shadow: 0 22px 60px rgba(24, 63, 91, 0.16);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(8, 127, 192, 0.16), transparent 28%),
+        radial-gradient(circle at 84% 20%, rgba(228, 102, 18, 0.14), transparent 25%),
+        linear-gradient(135deg, #f5fbff, #eaf3fb 54%, #ffffff);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(32, 184, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(32, 184, 255, 0.06) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: linear-gradient(to bottom, black 0%, transparent 86%);
+    }
+
+    body.light::before {
+      background-image:
+        linear-gradient(rgba(8, 127, 192, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(8, 127, 192, 0.07) 1px, transparent 1px);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -18%;
+      z-index: -4;
+      pointer-events: none;
+      background:
+        linear-gradient(115deg, transparent 0 38%, rgba(32, 184, 255, 0.09) 39% 40%, transparent 42%),
+        linear-gradient(115deg, transparent 0 52%, rgba(255, 122, 24, 0.11) 53% 54%, transparent 56%);
+      animation: fieldDrift 12s ease-in-out infinite alternate;
+    }
+
+    body.light::after {
+      background:
+        linear-gradient(115deg, transparent 0 38%, rgba(8, 127, 192, 0.08) 39% 40%, transparent 42%),
+        linear-gradient(115deg, transparent 0 52%, rgba(228, 102, 18, 0.08) 53% 54%, transparent 56%);
+    }
+
+    body.light .motion-bg span {
+      opacity: 0.34;
+      background: linear-gradient(90deg, transparent, rgba(8, 127, 192, 0.48), rgba(255, 111, 46, 0.5), transparent);
+    }
+
+    .motion-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .motion-bg span {
+      position: absolute;
+      display: block;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(32, 184, 255, 0.72), rgba(255, 122, 24, 0.65), transparent);
+      filter: blur(0.2px);
+      opacity: 0.42;
+      transform: rotate(-18deg);
+      animation: speedSweep 5.5s ease-in-out infinite;
+    }
+
+    .motion-bg span:nth-child(1) {
+      width: 360px;
+      top: 18%;
+      right: -70px;
+    }
+
+    .motion-bg span:nth-child(2) {
+      width: 240px;
+      top: 58%;
+      left: -60px;
+      animation-delay: 1.4s;
+    }
+
+    .motion-bg span:nth-child(3) {
+      width: 320px;
+      bottom: 18%;
+      right: 12%;
+      animation-delay: 2.7s;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .gate {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(32, 184, 255, 0.22), transparent 30%),
+        radial-gradient(circle at 72% 72%, rgba(255, 122, 24, 0.2), transparent 30%),
+        rgba(4, 7, 13, 0.96);
+      transition: opacity 0.42s ease, visibility 0.42s ease;
+    }
+
+    .gate.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .gate-panel {
+      width: min(500px, 100%);
+      padding: 36px;
+      border: 1px solid rgba(32, 184, 255, 0.34);
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(32, 184, 255, 0.12), rgba(255, 122, 24, 0.08)),
+        rgba(7, 13, 23, 0.9);
+      box-shadow: var(--shadow), 0 0 46px rgba(32, 184, 255, 0.13);
+      text-align: left;
+      animation: gatePop 0.62s cubic-bezier(.2,.9,.25,1) both;
+    }
+
+    .gate-kicker {
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+
+    .gate h2 {
+      font-size: clamp(34px, 7vw, 52px);
+      line-height: 1.05;
+      margin-bottom: 12px;
+    }
+
+    .gate p {
+      color: #c8d7e6;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .enter-btn,
+    .quote-btn {
+      border: 0;
+      border-radius: 10px;
+      color: #060910;
+      background: linear-gradient(90deg, var(--orange), #ffb14d);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(255, 122, 24, 0.26);
+      transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .enter-btn {
+      padding: 12px 18px;
+    }
+
+    .quote-btn {
+      padding: 10px 14px;
+    }
+
+    .enter-btn:hover,
+    .quote-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 0 34px rgba(255, 122, 24, 0.38);
+    }
+
+    .page {
+      width: min(1160px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 44px;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    body.entered .page {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: var(--blue);
+      border: 1px solid rgba(32, 184, 255, 0.38);
+      background: rgba(32, 184, 255, 0.12);
+      font-weight: 800;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(340px, 0.88fr);
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, rgba(32, 184, 255, 0.08), rgba(255, 122, 24, 0.055)),
+        var(--panel);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
+    }
+
+    .profile {
+      display: grid;
+      grid-template-columns: 154px minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile::after,
+    .quote-board::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -110px auto;
+      width: 230px;
+      height: 230px;
+      border: 18px solid rgba(32, 184, 255, 0.08);
+      border-radius: 50%;
+      transform: skewX(-12deg);
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 154px;
+      z-index: 1;
+    }
+
+    .avatar {
+      width: 154px;
+      height: 154px;
+      border: 2px solid rgba(32, 184, 255, 0.5);
+      border-radius: 18px;
+      background: var(--panel-strong);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.28), 0 0 28px rgba(32, 184, 255, 0.16);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .avatar:hover {
+      transform: translateY(-4px) rotate(-1deg);
+      border-color: rgba(255, 122, 24, 0.72);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.34), 0 0 36px rgba(255, 122, 24, 0.22);
+    }
+
+    .avatar-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 59% center;
+      display: block;
+    }
+
+    .avatar-fallback {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .pat-bubble {
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      z-index: 2;
+      width: max-content;
+      max-width: 210px;
+      padding: 7px 10px;
+      border: 1px solid rgba(104, 255, 154, 0.34);
+      border-radius: 999px;
+      color: var(--text);
+      background: rgba(6, 12, 20, 0.94);
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 4px);
+    }
+
+    .pat-bubble.show {
+      animation: patPop 1.1s ease both;
+    }
+
+    body.light .pat-bubble {
+      color: #0b1722;
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(228, 102, 18, 0.48);
+      box-shadow: 0 12px 30px rgba(20, 70, 105, 0.18), 0 0 0 3px rgba(255, 122, 24, 0.12);
+      text-shadow: none;
+    }
+
+    .avatar-tip {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      color: var(--green);
+      background: rgba(104, 255, 154, 0.11);
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 46px);
+      line-height: 1.08;
+      margin-bottom: 8px;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
+
+    .intro {
+      display: grid;
+      gap: 7px;
+      color: #d7e2eb;
+      line-height: 1.65;
+      max-width: 680px;
+    }
+
+    body.light .profile h1 {
+      color: #06111d;
+      text-shadow: none;
+    }
+
+    body.light .profile .subtitle {
+      color: #24384c;
+      font-weight: 700;
+    }
+
+    body.light .profile .intro {
+      color: #182a3b;
+      font-weight: 600;
+    }
+
+    body.light .profile .tag {
+      color: #06344e;
+      background: rgba(8, 127, 192, 0.16);
+      border: 1px solid rgba(8, 127, 192, 0.18);
+    }
+
+    .quote-board {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 260px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(140deg, rgba(255, 122, 24, 0.12), rgba(32, 184, 255, 0.12)),
+        var(--panel);
+    }
+
+    .quote-label,
+    .section-note,
+    .meta-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .quote {
+      margin-top: 10px;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.12;
+      font-weight: 900;
+    }
+
+    .quote span {
+      color: var(--orange);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 14px;
+    }
+
+    .section-title h2 {
+      font-size: 26px;
+    }
+
+    .section-title p {
+      max-width: 520px;
+      color: var(--muted);
+      line-height: 1.55;
+      text-align: right;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.1fr 0.9fr;
+      gap: 16px;
+    }
+
+    .data-card {
+      min-height: 202px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, rgba(32, 184, 255, 0.08), rgba(255, 122, 24, 0.045)),
+        rgba(8, 15, 26, 0.88);
+      color: inherit;
+      cursor: pointer;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(22px) scale(0.98);
+      transform-style: preserve-3d;
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .data-card::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      bottom: 12px;
+      width: 108px;
+      height: 108px;
+      opacity: 0.16;
+      pointer-events: none;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+      transform: rotate(-8deg);
+    }
+
+    .data-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    body.entered .data-card {
+      animation: cardEnter 0.62s cubic-bezier(.2,.85,.2,1) forwards;
+      animation-delay: calc(var(--order) * 0.08s + 0.22s);
+    }
+
+    .data-card:hover {
+      transform: translateY(-7px);
+      border-color: rgba(32, 184, 255, 0.54);
+      background:
+        linear-gradient(145deg, rgba(32, 184, 255, 0.14), rgba(255, 122, 24, 0.09)),
+        rgba(10, 18, 31, 0.96);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42), 0 0 24px rgba(32, 184, 255, 0.12);
+    }
+
+    .data-card.primary {
+      min-height: 236px;
+      background:
+        linear-gradient(135deg, rgba(255, 122, 24, 0.17), rgba(32, 184, 255, 0.12)),
+        rgba(9, 18, 31, 0.94);
+      border-color: rgba(255, 122, 24, 0.32);
+    }
+
+    .data-card:nth-child(1) {
+      grid-column: span 2;
+    }
+
+    .data-card.group-sport {
+      border-color: rgba(255, 122, 24, 0.28);
+    }
+
+    .data-card.group-study {
+      border-color: rgba(32, 184, 255, 0.34);
+    }
+
+    .data-card.group-life .card-icon {
+      border-color: rgba(104, 255, 154, 0.28);
+    }
+
+    body.light .data-card {
+      color: #102033;
+      border-color: rgba(8, 127, 192, 0.18);
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.46)),
+        linear-gradient(135deg, rgba(8, 127, 192, 0.16), rgba(255, 111, 46, 0.14));
+      box-shadow: 0 18px 42px rgba(32, 86, 126, 0.14);
+    }
+
+    body.light .data-card.primary {
+      border-color: rgba(255, 111, 46, 0.32);
+      background:
+        linear-gradient(135deg, rgba(255, 129, 61, 0.24), rgba(31, 171, 227, 0.2)),
+        rgba(255, 255, 255, 0.72);
+    }
+
+    body.light .data-card.group-study {
+      background:
+        linear-gradient(135deg, rgba(31, 171, 227, 0.22), rgba(112, 224, 255, 0.12)),
+        rgba(255, 255, 255, 0.72);
+    }
+
+    body.light .data-card.group-sport {
+      background:
+        linear-gradient(135deg, rgba(255, 111, 46, 0.24), rgba(255, 205, 77, 0.16)),
+        rgba(255, 255, 255, 0.72);
+    }
+
+    body.light .data-card.group-life {
+      background:
+        linear-gradient(135deg, rgba(109, 233, 161, 0.22), rgba(31, 171, 227, 0.13)),
+        rgba(255, 255, 255, 0.72);
+    }
+
+    body.light .data-card:hover {
+      border-color: rgba(255, 111, 46, 0.36);
+      background:
+        linear-gradient(135deg, rgba(255, 111, 46, 0.22), rgba(31, 171, 227, 0.2)),
+        rgba(255, 255, 255, 0.86);
+      box-shadow: 0 24px 56px rgba(32, 86, 126, 0.2);
+    }
+
+    body.light .card-copy {
+      color: #34495d;
+    }
+
+    body.light .card-type {
+      color: #d94e0b;
+    }
+
+    body.light .pill {
+      color: #334a5f;
+      background: rgba(255, 255, 255, 0.52);
+      border-color: rgba(8, 127, 192, 0.16);
+    }
+
+    body.light .card-icon {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.56);
+      background: linear-gradient(135deg, #087fc0, #ff6f2e);
+      box-shadow: 0 10px 24px rgba(8, 127, 192, 0.18);
+    }
+
+    .data-card:nth-child(2) {
+      margin-top: 18px;
+    }
+
+    .data-card:nth-child(3) {
+      margin-top: 6px;
+    }
+
+    .data-card:nth-child(4) {
+      margin-top: -8px;
+    }
+
+    .data-card:nth-child(5) {
+      margin-top: 18px;
+    }
+
+    .data-card:nth-child(6) {
+      margin-top: 2px;
+    }
+
+    .art-study::after {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2320b8ff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 24h42c9 0 16 7 16 16v56H40c-9 0-16-7-16-16V24Z'/%3E%3Cpath d='M82 40h14v56H82'/%3E%3Cpath d='M42 44h24M42 62h22'/%3E%3Cpath d='M84 22l14 14-46 46-20 6 6-20 46-46Z' stroke='%23ff7a18'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .art-project::after {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2320b8ff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='20' y='28' width='80' height='56' rx='8'/%3E%3Cpath d='M38 102h44M48 84l-6 18M72 84l6 18'/%3E%3Cpath d='M48 48 36 60l12 12M72 48l12 12-12 12' stroke='%23ff7a18'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .art-basketball::after {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ff7a18' stroke-width='7' stroke-linecap='round'%3E%3Ccircle cx='60' cy='60' r='42'/%3E%3Cpath d='M18 60h84M60 18v84M32 31c18 18 38 39 56 58M88 31C70 49 51 70 32 89'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .art-football::after {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ff7a18' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 70c18-34 58-50 88-38-2 34-30 62-72 68-11-5-16-15-16-30Z'/%3E%3Cpath d='M48 58l24 24M58 54l18 18M44 74l18 18' stroke='%2320b8ff'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .art-gym::after {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2320b8ff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 60h76'/%3E%3Cpath d='M18 42v36M32 36v48M88 36v48M102 42v36' stroke='%23ff7a18'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .art-music::after {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2320b8ff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 66V54c0-19 14-34 32-34s32 15 32 34v12'/%3E%3Crect x='18' y='62' width='22' height='34' rx='8' stroke='%23ff7a18'/%3E%3Crect x='80' y='62' width='22' height='34' rx='8' stroke='%23ff7a18'/%3E%3Cpath d='M48 94h24'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(32, 184, 255, 0.35);
+      border-radius: 12px;
+      color: var(--text);
+      background: linear-gradient(135deg, rgba(32, 184, 255, 0.3), rgba(255, 122, 24, 0.18));
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .card-type {
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .data-card h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .card-copy {
+      color: #d6e0e9;
+      line-height: 1.58;
+      font-size: 14px;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .pill {
+      color: #b7c8d9;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 8px;
+      font-size: 12px;
+      background: rgba(32, 184, 255, 0.07);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(2, 5, 10, 0.76);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal.open {
+      display: grid;
+    }
+
+    .modal-panel {
+      width: min(560px, 100%);
+      padding: 24px;
+      border: 1px solid rgba(32, 184, 255, 0.34);
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, rgba(32, 184, 255, 0.14), rgba(255, 122, 24, 0.08)),
+        #07101b;
+      box-shadow: var(--shadow), 0 0 38px rgba(32, 184, 255, 0.14);
+      animation: modalIn 0.2s ease both;
+    }
+
+    .modal-panel.modal-study {
+      border-color: rgba(32, 184, 255, 0.5);
+    }
+
+    .modal-panel.modal-sport {
+      border-color: rgba(255, 122, 24, 0.5);
+    }
+
+    .modal-panel.modal-life {
+      border-color: rgba(104, 255, 154, 0.32);
+    }
+
+    body.light .modal {
+      background: rgba(233, 243, 250, 0.66);
+    }
+
+    body.light .modal-panel {
+      color: #102033;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.56)),
+        linear-gradient(135deg, rgba(8, 127, 192, 0.16), rgba(255, 111, 46, 0.12));
+      border-color: rgba(8, 127, 192, 0.24);
+      box-shadow: 0 24px 64px rgba(32, 86, 126, 0.22);
+    }
+
+    body.light .modal-panel.modal-study {
+      background:
+        linear-gradient(135deg, rgba(31, 171, 227, 0.22), rgba(112, 224, 255, 0.12)),
+        rgba(255, 255, 255, 0.82);
+      border-color: rgba(8, 127, 192, 0.34);
+    }
+
+    body.light .modal-panel.modal-sport {
+      background:
+        linear-gradient(135deg, rgba(255, 111, 46, 0.24), rgba(255, 205, 77, 0.16)),
+        rgba(255, 255, 255, 0.82);
+      border-color: rgba(255, 111, 46, 0.36);
+    }
+
+    body.light .modal-panel.modal-life {
+      background:
+        linear-gradient(135deg, rgba(109, 233, 161, 0.22), rgba(31, 171, 227, 0.13)),
+        rgba(255, 255, 255, 0.82);
+      border-color: rgba(22, 133, 79, 0.3);
+    }
+
+    body.light .modal-title h2 {
+      color: #071420;
+    }
+
+    body.light .modal-icon {
+      color: #ffffff;
+      background: linear-gradient(135deg, #087fc0, #ff6f2e);
+      box-shadow: 0 10px 24px rgba(8, 127, 192, 0.18);
+    }
+
+    body.light .close-btn {
+      color: #102033;
+      background: rgba(255, 255, 255, 0.58);
+      border-color: rgba(8, 127, 192, 0.18);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--text);
+      background: linear-gradient(135deg, rgba(32, 184, 255, 0.34), rgba(255, 122, 24, 0.22));
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .modal-desc {
+      color: #d7e2eb;
+      line-height: 1.75;
+      margin-bottom: 18px;
+    }
+
+    body.light .modal-desc {
+      color: #182a3b;
+      font-weight: 600;
+    }
+
+    .modal-list {
+      display: grid;
+      gap: 9px;
+      margin-bottom: 18px;
+      list-style: none;
+    }
+
+    .modal-list li {
+      color: #b8cadb;
+      line-height: 1.55;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    body.light .modal-list li {
+      color: #263d52;
+      font-weight: 600;
+    }
+
+    .modal-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    body.light .modal-list li::before {
+      background: #e46612;
+    }
+
+    .source-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    body.light .source-box {
+      background: rgba(255, 255, 255, 0.62);
+      border-color: rgba(8, 127, 192, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .source-box strong {
+      display: block;
+      color: var(--orange);
+      margin-bottom: 6px;
+    }
+
+    body.light .source-box strong {
+      color: #c74707;
+    }
+
+    .source-box span {
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    body.light .source-box span {
+      color: #30475a;
+      font-weight: 600;
+    }
+
+    .footer {
+      margin-top: 24px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @keyframes fieldDrift {
+      from {
+        transform: translate3d(-1%, -1%, 0);
+      }
+      to {
+        transform: translate3d(1.5%, 1%, 0);
+      }
+    }
+
+    @keyframes speedSweep {
+      0%, 100% {
+        opacity: 0.16;
+        transform: translateX(0) rotate(-18deg);
+      }
+      50% {
+        opacity: 0.66;
+        transform: translateX(-68px) rotate(-18deg);
+      }
+    }
+
+    @keyframes gatePop {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes cardEnter {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes patPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 8px) scale(0.92);
+      }
+      18%, 72% {
+        opacity: 1;
+        transform: translate(-50%, -12px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -26px) scale(0.98);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .data-card:nth-child(1) {
+        grid-column: span 2;
+      }
+
+      .section-title {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .section-title p {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .page {
+        width: min(100% - 24px, 1060px);
+        padding-top: 18px;
+      }
+
+      .topbar {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .profile {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .avatar-wrap,
+      .avatar {
+        width: 128px;
+      }
+
+      .avatar {
+        height: 128px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .data-card:nth-child(1) {
+        grid-column: span 1;
+      }
+
+      .data-card {
+        margin-top: 0 !important;
+      }
+
+      .quote-board {
+        min-height: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="motion-bg" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <section class="gate" id="gate" aria-label="进入个人主页">
+    <div class="gate-panel">
+      <div class="gate-kicker">MY DATA CAFE</div>
+      <h2>我的数据小馆</h2>
+      <p>一个智能感知工程学生的学习、项目与生活数据小馆。</p>
+      <button class="enter-btn" id="enterBtn" type="button">enter</button>
+    </div>
+  </section>
+
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">JK</div>
+        <div>我的数据小馆</div>
+      </div>
+      <div class="status">深色数据主页 · 单文件作品</div>
+    </header>
+
+    <section class="hero" aria-label="个人信息与今日状态">
+      <article class="profile panel">
+        <div class="avatar-wrap">
+          <button class="avatar" id="avatarBtn" type="button" aria-label="点击头像触发拍一拍">
+            <!-- 如果要使用真实头像，请把图片放到 index.html 同级的 assets/avatar.jpg。没有图片时会显示 JK 字母头像。 -->
+            <img class="avatar-photo" id="avatarPhoto" src="assets/avatar.jpg" alt="张靖坤的头像照片" />
+            <span class="avatar-fallback" id="avatarFallback">JK</span>
+          </button>
+          <div class="pat-bubble" id="patBubble">你拍了拍 JK：继续整理数据。</div>
+          <p class="avatar-tip">点击头像：拍一拍</p>
+        </div>
+
+        <div>
+          <div class="tag">智能感知工程 · 大二</div>
+          <h1>张靖坤 / JK</h1>
+          <p class="subtitle">智能感知工程学生的学习、项目与运动数据小馆</p>
+          <div class="intro">
+            <p>近期主线：学习、项目、腰旗、健身，能推进就推进。</p>
+            <p>科研会卡，训练也不算天赋型，但我不喜欢停在原地。</p>
+            <p>外表冷一点，场上和代码里都尽量打得硬一点。</p>
+          </div>
+        </div>
+      </article>
+
+      <aside class="quote-board panel" aria-label="今日状态">
+        <div>
+          <p class="quote-label">今日状态</p>
+          <p class="quote" id="quoteText"><span>Patience</span> is key in life.</p>
+        </div>
+        <button class="quote-btn" id="quoteBtn" type="button">换一句</button>
+      </aside>
+    </section>
+
+    <section aria-label="数据看板">
+      <div class="section-title">
+        <div>
+          <h2>生活数据看板</h2>
+          <p class="section-note">点击卡片查看每项记录的来源和说明。</p>
+        </div>
+        <p>不堆假分数，只放最近真的在做、在看、在练的东西。</p>
+      </div>
+
+      <div class="grid" id="cardGrid"></div>
+    </section>
+
+    <p class="footer">Built with HTML + CSS + JavaScript · No external libraries</p>
+  </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel" id="modalPanel">
+      <div class="modal-head">
+        <div class="modal-title">
+          <div class="modal-icon" id="modalIcon">D</div>
+          <h2 id="modalTitle">数据项</h2>
+        </div>
+        <button class="close-btn" id="closeModal" type="button" aria-label="关闭窗口">×</button>
+      </div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <ul class="modal-list" id="modalList"></ul>
+      <div class="source-box">
+        <strong>本周记录说明</strong>
+        <span id="modalSource"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const quotes = [
+      "<span>Patience</span> is key in life.",
+      "永远不要低估一颗<span>冠军的心</span>。",
+      "我可以接受失败，但不能接受<span>放弃</span>。",
+      "第二名才是<span>头号输家</span>。"
+    ];
+
+    // 以后主要改这里：每一项卡片的标题、摘要、详情和记录说明都集中在这个数组。
+    const records = [
+      {
+        title: "学习与科研",
+        icon: "LR",
+        art: "study",
+        type: "核心记录",
+        level: "primary",
+        group: "study",
+        summary: "盯住自动标注、大模型和 agent，先啃硬骨头。",
+        tags: ["自动标注", "大模型", "agent"],
+        desc: "这是近期最主要的战场。不是成果汇报，是正在推进的学习路线。",
+        points: [
+          "研究自动标注工具，关注它如何减少重复数据处理工作。",
+          "了解大模型的能力边界、典型应用方式和工程落地难点。",
+          "跟进 agent 相关前沿知识，尝试把概念和自己的专业方向联系起来。"
+        ],
+        source: "来自课程学习、科研讨论、资料阅读和项目调研笔记。"
+      },
+      {
+        title: "项目实践",
+        icon: "PJ",
+        art: "project",
+        type: "核心记录",
+        level: "primary",
+        group: "study",
+        summary: "把想法落到页面和交互里，能跑才算数。",
+        tags: ["HTML", "数据展示", "复盘"],
+        desc: "项目实践就是把抽象想法压成可运行的东西。这个主页本身也是一次训练。",
+        points: [
+          "用单文件 HTML 整合结构、样式和交互。",
+          "尝试用卡片和弹窗表达数据项之间的关系。",
+          "把页面从炫技模板调整成更适合学生作品的展示。"
+        ],
+        source: "来自课程作业、个人页面迭代和每次修改后的复盘。"
+      },
+      {
+        title: "篮球",
+        icon: "BK",
+        art: "basketball",
+        type: "生活记录",
+        level: "normal",
+        group: "sport",
+        summary: "看詹姆斯，也看 CC；打球就要节奏和冲击。",
+        tags: ["詹姆斯", "CC", "比赛观看"],
+        desc: "篮球不是装饰兴趣，是日常节奏的一部分。看球、打球，都是充电。",
+        points: [
+          "是詹姆斯球迷，也关注 CC 的比赛表现。",
+          "看比赛时会注意节奏、传球选择和关键回合处理。",
+          "自己打球时更看重参与感、跑动和团队配合。"
+        ],
+        source: "来自日常看球、和同学聊球、偶尔参与篮球活动的记录。"
+      },
+      {
+        title: "腰旗橄榄球",
+        icon: "FF",
+        art: "football",
+        type: "生活记录",
+        level: "normal",
+        group: "sport",
+        summary: "主攻腰旗，拔旗那一下最直接、最爽。",
+        tags: ["腰旗", "拔旗", "团队"],
+        desc: "腰旗橄榄球讲路线、速度、判断。对我来说，它比空喊热血更真实。",
+        points: [
+          "目前主攻腰旗，练习启动、变向和追防判断。",
+          "享受每一次拔旗成功时清晰直接的反馈。",
+          "一周至少 2 练：周二 20:00-22:00，周六 15:00-17:00。",
+          "地点：笼式足球场。感兴趣你也可以来。"
+        ],
+        source: "来自固定腰旗训练安排、比赛经历和赛后简单复盘。"
+      },
+      {
+        title: "健身",
+        icon: "GY",
+        art: "gym",
+        type: "生活记录",
+        level: "normal",
+        group: "sport",
+        summary: "不靠天赋，靠出勤和动作质量硬磨。",
+        tags: ["力量", "恢复", "坚持"],
+        desc: "健身不是晒数据，是让身体别掉线。力量、核心、恢复都得管。",
+        points: [
+          "关注力量、核心和基础体能。",
+          "更看重规律训练，而不是短期强度堆叠。",
+          "状态不好时，通过训练和休息把节奏找回来。"
+        ],
+        source: "来自日常训练安排和对身体状态的主观记录。"
+      },
+      {
+        title: "音乐",
+        icon: "MS",
+        art: "music",
+        type: "生活记录",
+        level: "normal",
+        group: "life",
+        summary: "实力唱将和说唱都听，训练时要有鼓点。",
+        tags: ["实力唱将", "说唱", "歌单"],
+        desc: "音乐负责切状态。学习要稳，训练要炸，放松要能把脑子放下来。",
+        points: [
+          "喜欢各个实力唱将，尤其关注现场表现和情绪表达。",
+          "喜欢说唱里的节奏、态度和文字密度。",
+          "网易云忠实用户，歌单里常听：至少还有你、不值得、你瞒我瞒、3977、恋人。"
+        ],
+        source: "来自网易云日常听歌记录、歌单整理和训练时的音乐选择。"
+      }
+    ];
+
+    const gate = document.getElementById("gate");
+    const enterBtn = document.getElementById("enterBtn");
+    const quoteBtn = document.getElementById("quoteBtn");
+    const quoteText = document.getElementById("quoteText");
+    const avatarBtn = document.getElementById("avatarBtn");
+    const patBubble = document.getElementById("patBubble");
+    const avatarPhoto = document.getElementById("avatarPhoto");
+    const avatarFallback = document.getElementById("avatarFallback");
+    const cardGrid = document.getElementById("cardGrid");
+    const modal = document.getElementById("modal");
+    const modalPanel = document.getElementById("modalPanel");
+    const modalIcon = document.getElementById("modalIcon");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalList = document.getElementById("modalList");
+    const modalSource = document.getElementById("modalSource");
+    const closeModal = document.getElementById("closeModal");
+
+    avatarPhoto.addEventListener("error", () => {
+      avatarPhoto.style.display = "none";
+      avatarFallback.style.display = "block";
+    });
+
+    avatarPhoto.addEventListener("load", () => {
+      avatarFallback.style.display = "none";
+    });
+
+    enterBtn.addEventListener("click", () => {
+      document.body.classList.add("entered");
+      gate.classList.add("hide");
+      enterBtn.disabled = true;
+    });
+
+    function switchQuote() {
+      const current = quoteText.innerHTML;
+      let next = current;
+      while (next === current) {
+        next = quotes[Math.floor(Math.random() * quotes.length)];
+      }
+      quoteText.innerHTML = next;
+    }
+
+    quoteBtn.addEventListener("click", switchQuote);
+
+    avatarBtn.addEventListener("click", () => {
+      patBubble.classList.remove("show");
+      void patBubble.offsetWidth;
+      patBubble.textContent = Math.random() > 0.5 ? "你拍了拍 JK：继续整理数据。" : "你拍了拍张靖坤：先记录，再改进。";
+      patBubble.classList.add("show");
+    });
+
+    avatarBtn.addEventListener("dblclick", () => {
+      document.body.classList.toggle("light");
+      patBubble.classList.remove("show");
+      void patBubble.offsetWidth;
+      patBubble.textContent = document.body.classList.contains("light") ? "已切换浅色赛场模式。" : "已切回暗黑竞技模式。";
+      patBubble.classList.add("show");
+    });
+
+    records.forEach((item, index) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `data-card group-${item.group} art-${item.art} ${item.level === "primary" ? "primary" : ""}`;
+      card.style.setProperty("--order", index);
+      card.innerHTML = `
+        <div class="card-head">
+          <div class="card-icon">${item.icon}</div>
+          <span class="card-type">${item.type}</span>
+        </div>
+        <h3>${item.title}</h3>
+        <p class="card-copy">${item.summary}</p>
+        <div class="card-meta">
+          ${item.tags.map(tag => `<span class="pill">${tag}</span>`).join("")}
+        </div>
+      `;
+      card.addEventListener("click", () => openModal(index));
+      card.addEventListener("mousemove", event => tiltCard(event, card));
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "";
+      });
+      cardGrid.appendChild(card);
+    });
+
+    function tiltCard(event, card) {
+      if (window.matchMedia("(max-width: 700px)").matches) {
+        return;
+      }
+      const rect = card.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const rotateY = ((x / rect.width) - 0.5) * 7;
+      const rotateX = ((0.5 - y / rect.height)) * 7;
+      card.style.transform = `translateY(-7px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    }
+
+    function openModal(index) {
+      const item = records[index];
+      modalIcon.textContent = item.icon;
+      modalPanel.className = `modal-panel modal-${item.group}`;
+      modalTitle.textContent = item.title;
+      modalDesc.textContent = item.desc;
+      modalList.innerHTML = item.points.map(point => `<li>${point}</li>`).join("");
+      modalSource.textContent = item.source;
+      modal.classList.add("open");
+      closeModal.focus();
+    }
+
+    function hideModal() {
+      modal.classList.remove("open");
+    }
+
+    closeModal.addEventListener("click", hideModal);
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) {
+        hideModal();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        hideModal();
+      }
+    });
+  </script>
+</body>
+</html>
